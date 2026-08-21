@@ -1,4 +1,4 @@
-import type { Clock } from '../ports/clock'
+import type { Clock } from '../../../../shared/application/ports/clock'
 import type { RuntimeInfo } from '../ports/runtime-info'
 
 export type SystemStatus = Readonly<{

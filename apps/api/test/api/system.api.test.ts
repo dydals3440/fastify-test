@@ -2,9 +2,9 @@ import type { FastifyInstance } from 'fastify'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { buildApp } from '../../src/bootstrap/build-app'
-import type { AppContainer } from '../../src/bootstrap/build-container'
+import { buildContainer, type AppContainer } from '../../src/bootstrap/build-container'
 import { parseEnv } from '../../src/config/env'
-import type { Clock } from '../../src/modules/system/application/ports/clock'
+import type { Clock } from '../../src/shared/application/ports/clock'
 import type { RuntimeInfo } from '../../src/modules/system/application/ports/runtime-info'
 import { GetSystemStatus } from '../../src/modules/system/application/use-cases/get-system-status'
 
@@ -27,6 +27,7 @@ async function createTestApp(): Promise<FastifyInstance> {
   }
 
   const container: AppContainer = Object.freeze({
+    ...buildContainer(config),
     getSystemStatus: new GetSystemStatus({
       clock,
       runtimeInfo,

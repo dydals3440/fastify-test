@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Clock } from '../../src/modules/system/application/ports/clock'
+import type { Clock } from '../../src/shared/application/ports/clock'
 import type { RuntimeInfo } from '../../src/modules/system/application/ports/runtime-info'
 import { GetSystemStatus } from '../../src/modules/system/application/use-cases/get-system-status'
 
