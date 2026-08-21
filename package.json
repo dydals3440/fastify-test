@@ -1,0 +1,29 @@
+{
+  "name": "publish-flow",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=24.10.0 <25",
+    "pnpm": ">=11.22.0 <12"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@publish-flow/api",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "oxlint . --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "turbo run test",
+    "test:unit": "turbo run test:unit --filter=@publish-flow/api",
+    "test:api": "turbo run test:api --filter=@publish-flow/api",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "2.1.10",
+    "oxlint": "1.79.0",
+    "prettier": "3.9.6",
+    "turbo": "2.10.11"
+  }
+}
