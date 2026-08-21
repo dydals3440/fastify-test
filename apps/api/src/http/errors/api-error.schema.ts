@@ -17,6 +17,8 @@ export const apiErrorSchema = z.object({
   issues: z.array(validationIssueSchema).optional(),
 })
 
+export type ApiError = z.output<typeof apiErrorSchema>
+
 z.globalRegistry.add(apiErrorSchema, {
   id: 'ApiError',
 })

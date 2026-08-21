@@ -41,7 +41,15 @@ describe('CreatePublication', () => {
 
       status: 'DRAFT',
 
+      scheduledAt: null,
+
+      providerPostId: null,
+
+      failureReason: null,
+
       createdAt: new Date('2026-08-21T10:00:00.000Z'),
+
+      updatedAt: new Date('2026-08-21T10:00:00.000Z'),
     })
   })
 })

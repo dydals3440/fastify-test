@@ -1,32 +1,50 @@
 import { z } from 'zod/v4'
 
-export const publicationStatusSchema = z.enum(['DRAFT'])
+export const publicationStatusSchema = z.enum([
+  'DRAFT',
+  'SCHEDULED',
+  'PROCESSING',
+  'SUCCEEDED',
+  'FAILED',
+  'CANCELLED',
+])
 
 export const publicationResponseSchema = z.object({
-  id: z.uuid().describe('Publication ID'),
+  id: z.uuid(),
 
-  workspaceId: z.uuid().describe('Workspace ID'),
+  workspaceId: z.uuid(),
 
-  text: z.string().describe('게시물 본문'),
+  text: z.string(),
 
   status: publicationStatusSchema,
 
-  createdAt: z.iso.datetime().describe('게시물 생성 시각'),
+  scheduledAt: z.iso.datetime().nullable(),
+
+  providerPostId: z.string().nullable(),
+
+  failureReason: z.string().nullable(),
+
+  createdAt: z.iso.datetime(),
+
+  updatedAt: z.iso.datetime(),
 })
 
 export const createPublicationBodySchema = z.object({
-  workspaceId: z.uuid().describe('게시물을 생성할 Workspace ID'),
+  workspaceId: z.uuid(),
 
-  text: z
-    .string()
-    .trim()
-    .min(1, '게시물 내용은 비어 있을 수 없습니다.')
-    .max(2_200, '게시물 내용은 2,200자를 초과할 수 없습니다.')
-    .describe('게시물 본문'),
+  text: z.string().trim().min(1).max(2_200),
+})
+
+export const publicationIdParamsSchema = z.object({
+  publicationId: z.uuid(),
+})
+
+export const schedulePublicationBodySchema = z.object({
+  scheduledAt: z.iso.datetime(),
 })
 
 export const listPublicationsQuerySchema = z.object({
-  workspaceId: z.uuid().describe('조회할 Workspace ID'),
+  workspaceId: z.uuid(),
 })
 
 export const listPublicationsResponseSchema = z.object({

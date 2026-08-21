@@ -1,7 +1,9 @@
-import type { PublicationRecord } from '../models/publication-record'
+import type { Publication } from '../../domain/entities/publication'
 
 export interface PublicationRepository {
-  save(publication: PublicationRecord): Promise<void>
+  save(publication: Publication): Promise<void>
 
-  findAllByWorkspaceId(workspaceId: string): Promise<readonly PublicationRecord[]>
+  findById(publicationId: string): Promise<Publication | null>
+
+  findAllByWorkspaceId(workspaceId: string): Promise<readonly Publication[]>
 }

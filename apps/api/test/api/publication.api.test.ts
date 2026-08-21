@@ -136,6 +136,60 @@ describe('Publication API', () => {
     })
   })
 
+  it('Publication을 예약할 수 있다', async () => {
+    app = await createTestApp()
+
+    const created = (
+      await app.inject({
+        method: 'POST',
+        url: '/v1/publications',
+        payload: {
+          workspaceId: 'bbfd745a-48b7-485a-b072-e46fb5696601',
+          text: '예약 게시물',
+        },
+      })
+    ).json<{ id: string }>()
+
+    const response = await app.inject({
+      method: 'POST',
+      url: `/v1/publications/${created.id}/schedule`,
+      payload: { scheduledAt: '2030-01-01T10:00:00.000Z' },
+    })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.json()).toMatchObject({
+      id: created.id,
+      status: 'SCHEDULED',
+      scheduledAt: '2030-01-01T10:00:00.000Z',
+    })
+  })
+
+  it('예약된 Publication을 다시 예약하면 409를 반환한다', async () => {
+    app = await createTestApp()
+
+    const created = (
+      await app.inject({
+        method: 'POST',
+        url: '/v1/publications',
+        payload: {
+          workspaceId: 'bbfd745a-48b7-485a-b072-e46fb5696601',
+          text: '예약 게시물',
+        },
+      })
+    ).json<{ id: string }>()
+    const url = `/v1/publications/${created.id}/schedule`
+    const payload = { scheduledAt: '2030-01-01T10:00:00.000Z' }
+
+    await app.inject({ method: 'POST', url, payload })
+    const response = await app.inject({ method: 'POST', url, payload })
+
+    expect(response.statusCode).toBe(409)
+    expect(response.json()).toMatchObject({
+      statusCode: 409,
+      code: 'INVALID_PUBLICATION_STATE_TRANSITION',
+    })
+  })
+
   it('OpenAPI 문서에 Publication API가 존재한다', async () => {
     app = await createTestApp()
 

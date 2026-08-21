@@ -84,6 +84,10 @@ export async function buildApp({ config, container }: BuildAppOptions): Promise<
     createPublication: container.createPublication,
 
     listPublications: container.listPublications,
+
+    schedulePublication: container.schedulePublication,
+
+    cancelPublication: container.cancelPublication,
   })
 
   await app.ready()

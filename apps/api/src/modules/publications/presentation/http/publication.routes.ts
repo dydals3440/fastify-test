@@ -9,12 +9,19 @@ import {
   createPublicationBodySchema,
   listPublicationsQuerySchema,
   listPublicationsResponseSchema,
+  publicationIdParamsSchema,
   publicationResponseSchema,
+  schedulePublicationBodySchema,
 } from './publication.schemas'
+
+import type { SchedulePublication } from '../../application/use-cases/schedule-publication'
+import type { CancelPublication } from '../../application/use-cases/cancel-publication'
 
 type PublicationRoutesOptions = Readonly<{
   createPublication: CreatePublication
   listPublications: ListPublications
+  schedulePublication: SchedulePublication
+  cancelPublication: CancelPublication
 }>
 
 export const publicationRoutes: FastifyPluginAsync<PublicationRoutesOptions> = async (
@@ -87,6 +94,83 @@ export const publicationRoutes: FastifyPluginAsync<PublicationRoutesOptions> = a
       return reply.code(200).send({
         items: publications.map(toPublicationResponse),
       })
+    },
+  })
+  api.route({
+    method: 'POST',
+
+    url: '/:publicationId/schedule',
+
+    schema: {
+      tags: ['Publications'],
+
+      summary: '게시물 예약',
+
+      operationId: 'schedulePublication',
+
+      params: publicationIdParamsSchema,
+
+      body: schedulePublicationBodySchema,
+
+      response: {
+        200: publicationResponseSchema,
+
+        400: apiErrorSchema,
+
+        404: apiErrorSchema,
+
+        409: apiErrorSchema,
+
+        422: apiErrorSchema,
+
+        500: apiErrorSchema,
+      },
+    },
+
+    handler: async (request, reply) => {
+      const publication = await options.schedulePublication.execute({
+        publicationId: request.params.publicationId,
+
+        scheduledAt: new Date(request.body.scheduledAt),
+      })
+
+      return reply.code(200).send(toPublicationResponse(publication))
+    },
+  })
+
+  api.route({
+    method: 'POST',
+
+    url: '/:publicationId/cancel',
+
+    schema: {
+      tags: ['Publications'],
+
+      summary: '게시물 예약 취소',
+
+      operationId: 'cancelPublication',
+
+      params: publicationIdParamsSchema,
+
+      response: {
+        200: publicationResponseSchema,
+
+        400: apiErrorSchema,
+
+        404: apiErrorSchema,
+
+        409: apiErrorSchema,
+
+        500: apiErrorSchema,
+      },
+    },
+
+    handler: async (request, reply) => {
+      const publication = await options.cancelPublication.execute({
+        publicationId: request.params.publicationId,
+      })
+
+      return reply.code(200).send(toPublicationResponse(publication))
     },
   })
 }

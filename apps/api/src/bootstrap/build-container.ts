@@ -10,12 +10,19 @@ import { GetSystemStatus } from '../modules/system/application/use-cases/get-sys
 import { SystemClock } from '../shared/adapters/system-clock'
 import { UuidGenerator } from '../shared/adapters/uuid-generator'
 
+import { SchedulePublication } from '../modules/publications/application/use-cases/schedule-publication'
+import { CancelPublication } from '../modules/publications/application/use-cases/cancel-publication'
+
 export type AppContainer = Readonly<{
   getSystemStatus: GetSystemStatus
 
   createPublication: CreatePublication
 
   listPublications: ListPublications
+
+  schedulePublication: SchedulePublication
+
+  cancelPublication: CancelPublication
 }>
 
 export function buildContainer(config: AppConfig): AppContainer {
@@ -57,9 +64,21 @@ export function buildContainer(config: AppConfig): AppContainer {
     repository: publicationRepository,
   })
 
+  const schedulePublication = new SchedulePublication({
+    repository: publicationRepository,
+    clock,
+  })
+
+  const cancelPublication = new CancelPublication({
+    repository: publicationRepository,
+    clock,
+  })
+
   return Object.freeze({
     getSystemStatus,
     createPublication,
     listPublications,
+    schedulePublication,
+    cancelPublication,
   })
 }
